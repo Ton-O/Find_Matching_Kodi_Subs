@@ -438,7 +438,7 @@ function DoOpenSubtitles() {
     done 
 
     if [[ "$global_File_ID" != "-1" ]]; then  
-        if [[ preferredLanguage == true ]]; then
+        if [[ $preferredLanguage == true ]]; then
             DownloadSubtitle  "${TV_Show%.*}" ${global_File_ID} "${Filename_No_Ext}" ""
             return $?
         else

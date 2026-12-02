@@ -18,8 +18,8 @@ Everyone that has KODI, TVShows in separate directories with a consistent naming
 * Using a directory containing a TVShow as argument, it locates all video-files (TV-Episodes, from now on I'll call them "video-file") in that directory and in sub directories. The directory name that is passed, has to be the same as the TVShow.
 * For each Episode, it tries to identify the correct Season and Episode as numbers so it can try to gather the specific subtitle for thatb TVShow, Season and Epsiode.
 * It then, using the directory name as "Target TVShow name", finds all files in the subtitle directory that start with the "Target TVShow name". Then it parses the SxxEyy within both the "video-file" as well as each subtitle filename. If found, it will rename the subtitle filename to exactly match the "video-file".
-* If it cannot find a matching "video-file" andsubtitle file, it makes a connection to the KODI-MYSQL database to collect the parent_tmdb_id for the TV Show being processed.
-* It then connects to the OpenSubtitles API (from now an I call OpenSubtitles "OS") and searches for this parent_tmdb_id, together with the Season And Episode identified from the "video-file" to see if it has one or more subtitle files for that combination. I deliberately use parent_tmdb_id as KODI identifies that ID excellently during its video-scraping AND the "OS" API can use that (together with Season and Epsiode) to find the subtitles specific for this TVShow&Season&Episode. (it even tries to find the subtitle matching the Release group of "vindeo-file".
+* If it cannot find a matching "video-file" and subtitle file, it makes a connection to the KODI-MYSQL database to collect the parent_tmdb_id for the TV Show being processed.
+* It then connects to the OpenSubtitles API (from now an I call OpenSubtitles "OS") and searches for this parent_tmdb_id, together with the Season and Episode identified from the "video-file" to see if it has one or more subtitle files for that combination. I deliberately use parent_tmdb_id as KODI identifies that ID excellently during its video-scraping AND the "OS" API can use that (together with Season and Epsiode) to find the subtitles specific for this TVShow&Season&Episode. (it even tries to find the subtitle matching the Release group of "vindeo-file".
 * The result is compared with the Release group; if it finds one, it checks the "OS" "Hearing Impaired flag"; if not set, for me that means an excellent match; a subtitle for a different Release group or with Hearing Impaired is also a match for me, but lower priority.
 * It then authenticates the user by a logon via the "OS" API then downloads the subtitle that was selected and places it in the subtitle download directory with the correct name.
 
@@ -44,7 +44,7 @@ __{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Release Group}__
 
 ## How do I use this script?
 As it's a shell script (Bash, actually), you have to execute the script in some way. 
-Normlly, I just go to the directory that I want subtitles to be searched for, then execute this: ash ./Find_Subtitles_For_KODI.sh $(pwd) This just passes the current directory as the first argument.
+Normlly, I just go to the directory that I want subtitles to be searched for, then execute this: bash ./Find_Subtitles_For_KODI.sh $(pwd) This just passes the current directory as the first argument.
 If you receive and error that you can not execute the script, please make sure the "x-privilege" is set to the file: (sudo) chmod ygo+x Find_Subtitles_For_KODI.sh
 
 The easiest way is to execute the following command from a command-line of a Linux system:
@@ -61,7 +61,9 @@ The order in which the parameters are passed isn't critical as long as the direc
 <DEBUG | TRACE> is optional and only specified while debugging. 
 
 ## My personal use
-As I'm running most of my development jobs on my Macbook, I like the ability in finder to go to a TVShow-directory, and from there use the quick action to invoke the Shell script. This has a few consequences, but I'll not going into them here.
+As I'm running most of my development jobs on my Macbook, I like the ability in finder to go to a TVShow-directory, and from there use the quick action to invoke the Shell script. This has a few consequences, but I'll not be going into them here.
+
+Alternatively, you can call the script by specifying a file in-stead of a directory. It will then only process that single file.
 
 # Any guarantees on this script? 
 The one who spends the money, is the one who decides on wrong or right;-)

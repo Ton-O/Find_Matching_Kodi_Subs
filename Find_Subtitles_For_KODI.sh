@@ -1,6 +1,12 @@
 #!/bin/bash
-# call this script as fllows:
-#    
+# call this script as follows:
+# Find_Subtitles_For_KODI.sh OpenSubtitlesUser=xxx OpenSubtitlesPasswd=xxx DEBUG=true TRACE=true   $(pwd)
+#
+# This will get current directory, determines TVShow and processes all files in the directory to search for subtitles on OpenSubtitles.com
+# Alternatively, pass a filename as argument, it will resolve only that file   
+# Prereq: 
+#   a mounted directory called Subtitles (on MacOS that will be /Volumes/Subtitles). If your subtitles folder is named differently, change the variable global_SRT_Path below to it 
+#   Directory names that comply to this naming scheme: "DIR", with  subdirs named "Sxx"  
 global_DEBUG=
 global_TRACE=
 
@@ -117,6 +123,7 @@ get_srt() {
                     echo "<><><><> global_TRACE match, mv it"
                 fi
                 # Gevonden! Hernoemen
+                echo $srt_file $target_srt 
                 mv "$srt_file" "$target_srt"
                 return $global_Error_Renamed_nr # SrtMoved
             fi
@@ -125,54 +132,11 @@ get_srt() {
     return $global_Error_Searched_in_OS_Not_found_nr # SrtNotFound
 }
 
-function Main {
-    if [ -n "$global_DEBUG" ]; then
-        echo "<><><><> global_DEBUG Main"
-    fi
-# --- Main Script ---
-    # Use argument or fallback to a debug path
-    local Filename
-    local Ext
-    local Filename_No_Ext
-    local Filename_Masked_No_Ext
-    local Stripped_Path
-    local TV_Show
-    local Cached_SRT_files
-    local Output_Rec
-    local Result
-    local File_Path
-    local Is_Video
-    local Low_Extension
-    Target_Dir="${global_InputParm:-/Volumes/Media/Videos/Unforgotten/}"
+function Process_A_VideoFile {
+        #Filename=$(basename "$File_Path")
+        Filename=$(basename "$1")
+        echo "In Process_A_VideoFile $Filename"
 
-    if [  -f "$Target_Dir" ]; then
-        echo "Error: Input parm is a file, please pass a directory as argument, not a file"
-        echo "$Target_Dir"
-        exit 1
-    fi
-    if [ ! -d "$Target_Dir" ]; then
-        echo $?
-        echo "Error: directory could not be found: $Target_Dir"
-        exit 1
-    fi
-
-    echo "Processing $Target_Dir for TVShow $global_TVShowName"
-
-    # Get the name of the TV Show from the map name = removed; done now in its own function
-    Stripped_Path="${Target_Dir%/}"
-    TV_Show=$global_TVShowName
-    TV_Show_masked=$(echo "$TV_Show"| sed 's/[^[:alnum:]]/*/g' )
-    Cached_SRT_files=""                                  # empty temporary cache of SRT-files as we have a new directory. 
-
-
-    if [ -n "$global_DEBUG" ]; then
-        echo "<><><><> global_DEBUG Main; find all srt with find $Target_Dir -type f "
-    fi    
-
-    # find all files in directory
-    find "$Target_Dir" -type f | sort | while read File_Path; do
-    # find "$Target_Dir" -type f | while read -r File_Path; do
-        Filename=$(basename "$File_Path")
         Ext="${Filename##*.}"
         Filename_No_Ext="${Filename%.*}"
         
@@ -220,6 +184,59 @@ function Main {
                 echo "Cannot establish Season Info for: $Filename"
             fi
         fi
+
+}
+
+function Main {
+    if [ -n "$global_DEBUG" ]; then
+        echo "<><><><> global_DEBUG Main"
+    fi
+# --- Main Script ---
+    # Use argument or fallback to a debug path
+    local Filename
+    local Ext
+    local Filename_No_Ext
+    local Filename_Masked_No_Ext
+    local Stripped_Path
+    local TV_Show
+    local Cached_SRT_files
+    local Output_Rec
+    local Result
+    local File_Path
+    local Is_Video
+    local Low_Extension
+    Target="${global_InputParm:-/Volumes/Media/Videos/Unforgotten/}"
+
+    # Get the name of the TV Show from the map name = removed; done now in its own function
+    Stripped_Path="${Target%/}"
+    TV_Show=$global_TVShowName
+    TV_Show_masked=$(echo "$TV_Show"| sed 's/[^[:alnum:]]/*/g' )
+    Cached_SRT_files=""                                  # empty temporary cache of SRT-files as we have a new directory. 
+
+    if [  -f "$Target" ]; then
+        echo "Warning: Input parm is a file, only processing this file: $Target"
+        Process_A_VideoFile "$Target"
+        return 
+    fi
+    if [ ! -d "$Target" ]; then
+        echo $?
+        echo "Error: directory could not be found: $Target"
+        exit 1
+    fi
+
+    echo "Processing all files in $Target for TVShow $global_TVShowName"
+
+
+
+    if [ -n "$global_DEBUG" ]; then
+        echo "<><><><> global_DEBUG Main; find all srt with find $Target -type f "
+    fi    
+
+    # find all files in directory
+    find "$Target" -type f | sort | while read File_Path; do
+    # find "$Target" -type f | while read -r File_Path; do
+        Process_A_VideoFile "$File_Path"
+
     done
 }
 

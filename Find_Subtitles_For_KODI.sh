@@ -461,8 +461,9 @@ function DoOpenSubtitles() {
         else
             return $global_Error_Searched_in_OS_Alternative_Lang_found_nr
         fi
-        return $global_Error_Searched_in_OS_Not_found_nr
     fi
+    return $global_Error_Searched_in_OS_Not_found_nr
+    
 } 
 
 function Get_AUTH_Token {
@@ -630,9 +631,10 @@ function DownloadSubtitle {
 }
 
 function  DetermineTVShowname {
-    local lastpartOfPath
+    local lastpartOfPathlastDir
     lastpartOfPathlastDir=$(echo "$global_TVShowName" | grep -Eo '[^/]+/?$' | cut -d / -f1)
-    if [[ $lastpartOfPathlastDir =~ [sS]([0-9]{1,2}) ]]; then # are we somewhere in a season directory? Then we need to go up thew path.
+    if [[ $lastpartOfPathlastDir =~ ^([sS][0-9]{1,2}|[sS]pecials)$ ]]; then # are we somewhere in a season directory? Then we need to go up thew path.
+
         if [ -n "$global_DEBUG" ]; then
             echo "<><><><> global_DEBUG DetermineTVShowname going up to parent-dir $@"
         fi  

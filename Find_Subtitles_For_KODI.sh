@@ -135,7 +135,7 @@ get_srt() {
 function Process_A_VideoFile {
         #Filename=$(basename "$File_Path")
         Filename=$(basename "$1")
-        echo "In Process_A_VideoFile $Filename"
+        #echo "In Process_A_VideoFile $Filename"
 
         Ext="${Filename##*.}"
         Filename_No_Ext="${Filename%.*}"
